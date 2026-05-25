@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云南养老产业综合全览 - 智慧养老政府监管平台</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  background: #080e1a;
+  color: #c8d6e5;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.header {
+  background: linear-gradient(180deg, rgba(10,22,40,0.98) 0%, rgba(10,22,40,0.9) 100%);
+  border-bottom: 1px solid rgba(30,144,255,0.3);
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+}
+.header-left { display: flex; align-items: center; gap: 16px; }
+.header-logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #1e90ff, #00bcd4);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; color: #fff; font-weight: bold;
+}
+.header-title { font-size: 20px; font-weight: 700; color: #fff; letter-spacing: 2px; }
+.header-subtitle { font-size: 12px; color: #5a7a9a; margin-left: 12px; }
+.header-right { display: flex; align-items: center; gap: 20px; font-size: 13px; color: #5a7a9a; }
+.header-time { color: #1e90ff; font-weight: 500; }
+.header-dot { width: 8px; height: 8px; background: #00e676; border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* ============================================================
+   TAB NAVIGATION
+   ============================================================ */
+.tab-nav {
+  display: flex;
+  gap: 2px;
+  padding: 0 24px;
+  background: rgba(10,22,40,0.95);
+  border-bottom: 1px solid rgba(30,144,255,0.15);
+  position: sticky;
+  top: 64px;
+  z-index: 99;
+}
+.tab-btn {
+  padding: 12px 24px;
+  font-size: 14px;
+  color: #5a7a9a;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.3s;
+  font-family: inherit;
+  letter-spacing: 1px;
+}
+.tab-btn:hover { color: #8ab4f8; }
+.tab-btn.active {
+  color: #1e90ff;
+  border-bottom-color: #1e90ff;
+  font-weight: 600;
+}
+
+/* ============================================================
+   TAB CONTENT
+   ============================================================ */
+.tab-content { display: none; padding: 20px 24px; }
+.tab-content.active { display: block; }
+
+/* ============================================================
+   METRIC CARDS
+   ============================================================ */
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.metric-card {
+  background: linear-gradient(135deg, rgba(15,30,55,0.9) 0%, rgba(10,22,40,0.95) 100%);
+  border: 1px solid rgba(30,144,255,0.15);
+  border-radius: 8px;
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, transparent, #1e90ff, transparent);
+}
+.metric-label { font-size: 12px; color: #5a7a9a; margin-bottom: 6px; }
+.metric-value { font-size: 28px; font-weight: 700; color: #fff; }
+.metric-unit { font-size: 13px; color: #5a7a9a; margin-left: 4px; }
+.metric-sub { font-size: 11px; color: #00e676; margin-top: 4px; }
+.metric-sub.warn { color: #ff9800; }
+.metric-sub.danger { color: #f44336; }
+
+/* ============================================================
+   CHART PANELS
+   ============================================================ */
+.charts-grid {
+  display: grid;
+  gap: 16px;
+}
+.charts-grid.col2 { grid-template-columns: 1fr 1fr; }
+.charts-grid.col3 { grid-template-columns: 1fr 1fr 1fr; }
+.charts-grid.col23 { grid-template-columns: 2fr 1fr; }
+.charts-grid.col32 { grid-template-columns: 3fr 2fr; }
+
+.chart-panel {
+  background: linear-gradient(135deg, rgba(15,30,55,0.9) 0%, rgba(10,22,40,0.95) 100%);
+  border: 1px solid rgba(30,144,255,0.12);
+  border-radius: 8px;
+  padding: 16px;
+}
+.chart-panel-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #8ab4f8;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(30,144,255,0.1);
+}
+.chart-box { width: 100%; height: 260px; }
+.chart-box.tall { height: 320px; }
+.chart-box.short { height: 200px; }
+
+/* ============================================================
+   ALERT LIST
+   ============================================================ */
+.alert-list { max-height: 260px; overflow-y: auto; }
+.alert-list::-webkit-scrollbar { width: 4px; }
+.alert-list::-webkit-scrollbar-thumb { background: rgba(30,144,255,0.3); border-radius: 2px; }
+.alert-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(30,144,255,0.06);
+  font-size: 13px;
+}
+.alert-badge {
+  padding: 2px 8px; border-radius: 3px; font-size: 11px;
+  font-weight: 600; white-space: nowrap;
+}
+.alert-badge.red { background: rgba(244,67,54,0.2); color: #f44336; }
+.alert-badge.orange { background: rgba(255,152,0,0.2); color: #ff9800; }
+.alert-badge.yellow { background: rgba(255,235,59,0.2); color: #ffeb3b; }
+.alert-info { flex: 1; }
+.alert-title { color: #c8d6e5; margin-bottom: 2px; }
+.alert-meta { color: #5a7a9a; font-size: 11px; }
+
+/* ============================================================
+   PROCESS COLUMNS (Tab 2)
+   ============================================================ */
+.process-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+.process-col {
+  background: linear-gradient(135deg, rgba(15,30,55,0.9) 0%, rgba(10,22,40,0.95) 100%);
+  border: 1px solid rgba(30,144,255,0.12);
+  border-radius: 8px;
+  padding: 16px;
+}
+.process-col-header {
+  font-size: 16px; font-weight: 700; margin-bottom: 12px;
+  padding-bottom: 10px; border-bottom: 2px solid;
+  display: flex; align-items: center; gap: 8px;
+}
+.process-col-header.green { color: #00e676; border-bottom-color: #00e676; }
+.process-col-header.blue { color: #1e90ff; border-bottom-color: #1e90ff; }
+.process-col-header.red { color: #f44336; border-bottom-color: #f44336; }
+.process-item {
+  padding: 10px 12px;
+  background: rgba(30,144,255,0.04);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  border-left: 3px solid transparent;
+}
+.process-item.green { border-left-color: #00e676; }
+.process-item.blue { border-left-color: #1e90ff; }
+.process-item.red { border-left-color: #f44336; }
+.process-item .pi-title { color: #c8d6e5; font-weight: 500; margin-bottom: 4px; }
+.process-item .pi-meta { color: #5a7a9a; font-size: 11px; }
+.process-item .pi-status {
+  display: inline-block; padding: 1px 6px; border-radius: 3px;
+  font-size: 10px; margin-left: 8px;
+}
+.pi-status.ok { background: rgba(0,230,118,0.15); color: #00e676; }
+.pi-status.pending { background: rgba(255,152,0,0.15); color: #ff9800; }
+.pi-status.warn { background: rgba(244,67,54,0.15); color: #f44336; }
+
+/* ============================================================
+   ALERT CENTER (Tab 3)
+   ============================================================ */
+.alert-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.alert-stat {
+  text-align: center;
+  padding: 20px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(15,30,55,0.9) 0%, rgba(10,22,40,0.95) 100%);
+  border: 1px solid rgba(30,144,255,0.12);
+}
+.alert-stat-num { font-size: 36px; font-weight: 700; }
+.alert-stat-label { font-size: 13px; color: #5a7a9a; margin-top: 4px; }
+.alert-stat.red .alert-stat-num { color: #f44336; }
+.alert-stat.orange .alert-stat-num { color: #ff9800; }
+.alert-stat.yellow .alert-stat-num { color: #ffeb3b; }
+.alert-stat.blue .alert-stat-num { color: #1e90ff; }
+
+.alert-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.alert-card {
+  background: linear-gradient(135deg, rgba(15,30,55,0.9) 0%, rgba(10,22,40,0.95) 100%);
+  border: 1px solid rgba(30,144,255,0.12);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.alert-card-severity {
+  width: 4px; height: 100%; min-height: 60px; border-radius: 2px; flex-shrink: 0;
+}
+.alert-card-severity.red { background: #f44336; }
+.alert-card-severity.orange { background: #ff9800; }
+.alert-card-severity.yellow { background: #ffeb3b; }
+.alert-card-body { flex: 1; }
+.alert-card-title { font-size: 14px; font-weight: 600; color: #c8d6e5; margin-bottom: 6px; }
+.alert-card-desc { font-size: 12px; color: #5a7a9a; margin-bottom: 6px; line-height: 1.5; }
+.alert-card-footer { display: flex; gap: 16px; font-size: 11px; color: #4a6a8a; }
+.alert-card-action { margin-left: auto; }
+.alert-card-btn {
+  padding: 4px 12px; border-radius: 4px; font-size: 11px;
+  border: 1px solid rgba(30,144,255,0.3); background: rgba(30,144,255,0.1);
+  color: #1e90ff; cursor: pointer; font-family: inherit;
+  transition: all 0.2s;
+}
+.alert-card-btn:hover { background: rgba(30,144,255,0.25); }
+
+/* ============================================================
+   TABLE (Tab 4 & misc)
+   ============================================================ */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+  text-align: left; padding: 10px 12px;
+  background: rgba(30,144,255,0.08);
+  color: #8ab4f8; font-weight: 500;
+  border-bottom: 1px solid rgba(30,144,255,0.15);
+}
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(30,144,255,0.06);
+  color: #c8d6e5;
+}
+.data-table tr:hover td { background: rgba(30,144,255,0.04); }
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 3px;
+  font-size: 11px; font-weight: 500;
+}
+.tag-green { background: rgba(0,230,118,0.15); color: #00e676; }
+.tag-orange { background: rgba(255,152,0,0.15); color: #ff9800; }
+.tag-red { background: rgba(244,67,54,0.15); color: #f44336; }
+.tag-blue { background: rgba(30,144,255,0.15); color: #1e90ff; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1400px) {
+  .metrics-row { grid-template-columns: repeat(3, 1fr); }
+  .charts-grid.col2, .charts-grid.col23, .charts-grid.col32 { grid-template-columns: 1fr; }
+  .charts-grid.col3 { grid-template-columns: 1fr 1fr; }
+  .process-grid { grid-template-columns: 1fr; }
+  .alert-cards { grid-template-columns: 1fr; }
+  .alert-stats-row { grid-template-columns: repeat(2, 1fr); }
+  .map-row { grid-template-columns: 1fr !important; }
+  .map-row > *:first-child { order: 2; }
+  .map-row > *:nth-child(2) { order: 1; }
+  .map-row > *:nth-child(3) { order: 3; }
+  #chart-yn-map { height: 360px !important; }
+}
+@media (max-width: 768px) {
+  .metrics-row { grid-template-columns: repeat(2, 1fr); }
+  .charts-grid.col3 { grid-template-columns: 1fr; }
+  #chart-yn-map { height: 280px !important; }
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer {
+  text-align: center;
+  padding: 12px;
+  font-size: 11px;
+  color: #3a5a7a;
+  border-top: 1px solid rgba(30,144,255,0.08);
+  margin-top: 20px;
+}
+
+/* Trend tab toggle buttons */
+.trend-tab {
+  padding: 4px 12px;
+  font-size: 11px;
+  color: #5a7a9a;
+  background: rgba(30,144,255,0.06);
+  border: 1px solid rgba(30,144,255,0.15);
+  cursor: pointer;
+  font-family: inherit;
+  border-radius: 3px;
+  transition: all 0.2s;
+}
+.trend-tab:hover { color: #8ab4f8; border-color: rgba(30,144,255,0.4); }
+.trend-tab.active {
+  color: #fff;
+  background: rgba(30,144,255,0.35);
+  border-color: #1e90ff;
+  font-weight: 600;
+}
+
+/* Pulse animation for live indicators */
+@keyframes livePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0,230,118,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(0,230,118,0); }
+}
+.live-indicator {
+  display: inline-block; width: 8px; height: 8px;
+  background: #00e676; border-radius: 50%;
+  animation: livePulse 2s infinite;
+  margin-right: 6px;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-logo">养</div>
+    <div>
+      <div class="header-title">智慧养老政府监管平台</div>
+      <div class="header-subtitle">云南省民政厅 · 养老产业综合监管平台</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="live-indicator"></span>系统运行中
+    <span>数据更新：<span class="header-time" id="headerTime">--</span></span>
+    <span>联网机构：<strong style="color:#fff;">6,287</strong> 家</span>
+    <span>今日服务：<strong style="color:#fff;">23,581</strong> 人次</span>
+  </div>
+</header>
+
+<!-- ============================================================
+     TAB NAVIGATION
+     ============================================================ -->
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab(0)">📊 云南养老产业综合全览</button>
+  <button class="tab-btn" onclick="switchTab(1)">🔍 全流程监管</button>
+  <button class="tab-btn" onclick="switchTab(2)">⚠ AI预警中心</button>
+  <button class="tab-btn" onclick="switchTab(3)">📈 数据分析</button>
+  <button class="tab-btn" onclick="switchTab(4)">📋 政策趋势</button>
+</nav>
+
+<!-- ============================================================
+     TAB 1: 云南养老产业综合全览
+     ============================================================ -->
+<div class="tab-content active" id="tab0">
+  <!-- Metric Cards -->
+  <div class="metrics-row">
+    <div class="metric-card">
+      <div class="metric-label">60岁以上老年人口</div>
+      <div class="metric-value">876<span class="metric-unit">万人</span></div>
+      <div class="metric-sub">占总人口 18.86%</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">养老服务机构</div>
+      <div class="metric-value">6,287<span class="metric-unit">家</span></div>
+      <div class="metric-sub">社区设施 5,266 个</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">养老床位总数</div>
+      <div class="metric-value">14.96<span class="metric-unit">万张</span></div>
+      <div class="metric-sub warn">护理型床位占比 75%→目标80%</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">本月服务人次</div>
+      <div class="metric-value">68.5<span class="metric-unit">万</span></div>
+      <div class="metric-sub">环比 +12.3%</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">本月补贴发放</div>
+      <div class="metric-value">2.38<span class="metric-unit">亿元</span></div>
+      <div class="metric-sub">覆盖 42.6万老年人</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">实时预警事件</div>
+      <div class="metric-value" style="color:#f44336;">23<span class="metric-unit">条</span></div>
+      <div class="metric-sub danger">待处理 8 条</div>
+    </div>
+  </div>
+
+  <!-- Map Row: Left Panel + Map + Right Panel -->
+  <div class="map-row" style="display:grid;grid-template-columns:280px 1fr 280px;gap:16px;margin-bottom:16px;">
+    <!-- Left Panel: City Ranking -->
+    <div class="chart-panel" style="overflow:hidden;">
+      <div class="chart-panel-title">🏆 州市老年人口排名</div>
+      <div style="padding:0;max-height:390px;overflow-y:auto;" id="cityRanking"></div>
+    </div>
+
+    <!-- Center: Yunnan Map -->
+    <div class="chart-panel" style="position:relative;">
+      <div class="chart-panel-title">📍 云南省养老产业全景地图 <span style="font-size:11px;color:#5a7a9a;font-weight:400;">— 悬停查看详情</span></div>
+      <div class="chart-box" id="chart-yn-map" style="height:420px;"></div>
+    </div>
+
+    <!-- Right Panel: Alerts + Quick Stats -->
+    <div class="chart-panel" style="overflow:hidden;">
+      <div class="chart-panel-title">⚠ 实时预警</div>
+      <div class="alert-list" id="alertList1" style="max-height:260px;"></div>
+      <div style="border-top:1px solid rgba(30,144,255,0.1);padding-top:10px;margin-top:4px;">
+        <div style="font-size:12px;color:#5a7a9a;margin-bottom:8px;">📋 今日快报</div>
+        <div style="font-size:12px;color:#c8d6e5;line-height:2;">
+          <div>🟢 上门服务 <strong style="color:#fff;">8,532</strong> 次</div>
+          <div>🟢 社区到站 <strong style="color:#fff;">12,049</strong> 人次</div>
+          <div>🟡 刷脸认证通过率 <strong style="color:#fff;">99.2%</strong></div>
+          <div>🔴 异常拦截 <strong style="color:#f44336;">47</strong> 笔</div>
+          <div>🟢 满意度回访 <strong style="color:#fff;">96.3%</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Charts Row -->
+  <div class="charts-grid col2" style="margin-bottom:16px;">
+    <div class="chart-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <div class="chart-panel-title" style="margin-bottom:0;border-bottom:none;padding-bottom:0;">养老服务人次趋势</div>
+        <div style="display:flex;gap:2px;">
+          <button class="trend-tab active" onclick="switchTrendTab('month', this)" id="trendTabMonth">月</button>
+          <button class="trend-tab" onclick="switchTrendTab('week', this)" id="trendTabWeek">周</button>
+        </div>
+      </div>
+      <div class="chart-box short" id="chart-line"></div>
+    </div>
+    <div class="chart-panel">
+      <div class="chart-panel-title">养老机构类型分布</div>
+      <div class="chart-box short" id="chart-pie"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TAB 2: 全流程监管
+     ============================================================ -->
+<div class="tab-content" id="tab1">
+  <div class="process-grid">
+    <!-- 事前准入 -->
+    <div class="process-col">
+      <div class="process-col-header green">● 事前准入</div>
+      <div class="process-item green">
+        <div class="pi-title">昆明颐康养老院 <span class="pi-status ok">资质齐全</span></div>
+        <div class="pi-meta">统一信用代码验证通过 · 消防验收合格 · 食品经营许可有效</div>
+      </div>
+      <div class="process-item green">
+        <div class="pi-title">大理苍山老年公寓 <span class="pi-status pending">审核中</span></div>
+        <div class="pi-meta">医保定点申请已提交 · 等待卫健部门联合验收</div>
+      </div>
+      <div class="process-item green">
+        <div class="pi-title">红河州温馨养老中心 <span class="pi-status ok">资质齐全</span></div>
+        <div class="pi-meta">"一件事"联办完成 · 营业执照+消防+食品+医保一次通过</div>
+      </div>
+      <div class="process-item green">
+        <div class="pi-title">从业人员背景核查</div>
+        <div class="pi-meta">本月核查 1,285人 · 异常 3人已标记 · 公安数据自动比对</div>
+      </div>
+      <div class="process-item green">
+        <div class="pi-title">曲靖阳光养老社区 <span class="pi-status warn">证照临期</span></div>
+        <div class="pi-meta">食品经营许可证将于30日内到期 · 已自动推送续期提醒</div>
+      </div>
+    </div>
+
+    <!-- 事中监测 -->
+    <div class="process-col">
+      <div class="process-col-header blue">● 事中监测</div>
+      <div class="process-item blue">
+        <div class="pi-title">今日服务打卡记录</div>
+        <div class="pi-meta">居家上门 8,532次 · 社区站点 12,049次 · 刷脸认证通过率 99.2%</div>
+      </div>
+      <div class="process-item blue">
+        <div class="pi-title">补贴发放实时核验</div>
+        <div class="pi-meta">本月已核验 38,250笔 · 异常拦截 47笔 · 涉及金额 12.8万元</div>
+      </div>
+      <div class="process-item blue">
+        <div class="pi-title">服务质量抽查 <span class="pi-status ok">合格率 94.7%</span></div>
+        <div class="pi-meta">随机抽查 320家机构 · 暗访评估中 · 3家需整改</div>
+      </div>
+      <div class="process-item blue">
+        <div class="pi-title">满意度实时回访</div>
+        <div class="pi-meta">今日回访 1,280位老人 · 满意度 96.3% · 不满意工单 47条已推送</div>
+      </div>
+      <div class="process-item blue">
+        <div class="pi-title">安全巡查记录</div>
+        <div class="pi-meta">消防巡查完成率 91.2% · 食品安全检查完成率 87.5% · 3日内整改率 76%</div>
+      </div>
+    </div>
+
+    <!-- 事后治理 -->
+    <div class="process-col">
+      <div class="process-col-header red">● 事后治理</div>
+      <div class="process-item red">
+        <div class="pi-title">投诉处理工单 <span class="pi-status warn">待处理 12件</span></div>
+        <div class="pi-meta">本月累计 68件 · 已办结 56件 · 平均处理时长 2.3天</div>
+      </div>
+      <div class="process-item red">
+        <div class="pi-title">机构信用评分</div>
+        <div class="pi-meta">A级 2,150家 · B级 3,680家 · C级 420家 · D级 37家（重点监管）</div>
+      </div>
+      <div class="process-item red">
+        <div class="pi-title">违规机构公示</div>
+        <div class="pi-meta">本月新增 2家违规 · 1家停业整顿 · 1家吊销资质 · 已同步至"信用云南"</div>
+      </div>
+      <div class="process-item red">
+        <div class="pi-title">补贴追回记录</div>
+        <div class="pi-meta">2026年累计追回 86.5万元 · 涉及 12家机构 · 已移交执法部门</div>
+      </div>
+      <div class="process-item red">
+        <div class="pi-title">退出机制执行</div>
+        <div class="pi-meta">2026年已清退 8家不合格机构 · 床位回收再分配 320张</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TAB 3: AI预警中心
+     ============================================================ -->
+<div class="tab-content" id="tab2">
+  <!-- Alert Stats -->
+  <div class="alert-stats-row">
+    <div class="alert-stat red">
+      <div class="alert-stat-num">8</div>
+      <div class="alert-stat-label">🔴 红色预警（紧急）</div>
+    </div>
+    <div class="alert-stat orange">
+      <div class="alert-stat-num">15</div>
+      <div class="alert-stat-label">🟠 橙色预警（重要）</div>
+    </div>
+    <div class="alert-stat yellow">
+      <div class="alert-stat-num">42</div>
+      <div class="alert-stat-label">🟡 黄色预警（一般）</div>
+    </div>
+    <div class="alert-stat blue">
+      <div class="alert-stat-num">98.7<span style="font-size:16px;">%</span></div>
+      <div class="alert-stat-label">预警处置率</div>
+    </div>
+  </div>
+
+  <!-- Alert Cards -->
+  <div class="alert-cards" id="alertCards"></div>
+
+  <!-- Charts -->
+  <div class="charts-grid col2" style="margin-top:16px;">
+    <div class="chart-panel">
+      <div class="chart-panel-title">近30天预警趋势</div>
+      <div class="chart-box short" id="chart-alert-trend"></div>
+    </div>
+    <div class="chart-panel">
+      <div class="chart-panel-title">预警类型分布</div>
+      <div class="chart-box short" id="chart-alert-pie"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TAB 4: 数据分析
+     ============================================================ -->
+<div class="tab-content" id="tab3">
+  <div class="charts-grid col2" style="margin-bottom:16px;">
+    <div class="chart-panel">
+      <div class="chart-panel-title">云南省老龄化趋势预测（2020-2035）</div>
+      <div class="chart-box tall" id="chart-aging-trend"></div>
+    </div>
+    <div class="chart-panel">
+      <div class="chart-panel-title">养老服务资源热力分布</div>
+      <div class="chart-box tall" id="chart-heat"></div>
+    </div>
+  </div>
+
+  <div class="charts-grid col2">
+    <div class="chart-panel">
+      <div class="chart-panel-title">各州市养老床位供需对比</div>
+      <div class="chart-box tall" id="chart-supply-demand"></div>
+    </div>
+    <div class="chart-panel">
+      <div class="chart-panel-title">补贴资金使用效益评估</div>
+      <div style="max-height:320px; overflow-y:auto;">
+        <table class="data-table">
+          <thead>
+            <tr><th>资金类别</th><th>年度预算（亿元）</th><th>已拨付</th><th>覆盖率</th><th>效益评级</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>高龄津贴</td><td>12.50</td><td>6.82</td><td>98.5%</td><td><span class="tag tag-green">高效</span></td></tr>
+            <tr><td>服务补贴（失能）</td><td>8.20</td><td>4.15</td><td>87.3%</td><td><span class="tag tag-green">高效</span></td></tr>
+            <tr><td>机构建设补贴</td><td>5.60</td><td>3.80</td><td>72.1%</td><td><span class="tag tag-orange">中等</span></td></tr>
+            <tr><td>适老化改造补贴</td><td>3.20</td><td>1.45</td><td>58.6%</td><td><span class="tag tag-orange">待提升</span></td></tr>
+            <tr><td>社区养老运营补贴</td><td>4.80</td><td>2.90</td><td>81.2%</td><td><span class="tag tag-green">高效</span></td></tr>
+            <tr><td>人才培训补贴</td><td>1.50</td><td>0.62</td><td>45.3%</td><td><span class="tag tag-red">需加强</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TAB 5: 政策趋势分析与研究
+     ============================================================ -->
+<div class="tab-content" id="tab4">
+  <!-- Top stats -->
+  <div class="metrics-row">
+    <div class="metric-card">
+      <div class="metric-label">国家层面政策文件（2020-2026）</div>
+      <div class="metric-value">23<span class="metric-unit">项</span></div>
+      <div class="metric-sub">养老相关重大政策</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">云南省配套政策</div>
+      <div class="metric-value">17<span class="metric-unit">项</span></div>
+      <div class="metric-sub">含三年行动方案+"一件事"改革</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">政策聚焦领域</div>
+      <div class="metric-value">5<span class="metric-unit">大方向</span></div>
+      <div class="metric-sub">监管·服务·产业·人才·标准</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">云南省政策执行进度</div>
+      <div class="metric-value" style="color:#00e676;">76<span class="metric-unit">%</span></div>
+      <div class="metric-sub">关键指标达成率</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">信息化相关政策占比</div>
+      <div class="metric-value" style="color:#1e90ff;">68<span class="metric-unit">%</span></div>
+      <div class="metric-sub">涉智慧养老/数字监管/平台建设</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">十四五 vs 十五五</div>
+      <div class="metric-value" style="color:#ff9800;">转型<span class="metric-unit"></span></div>
+      <div class="metric-sub">从"体系建设"到"高质量发展"</div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1: Policy timeline + Keyword -->
+  <div class="charts-grid col2" style="margin-bottom:16px;">
+    <div class="chart-panel">
+      <div class="chart-panel-title">国家养老政策演进时间线（2020-2026）</div>
+      <div class="chart-box tall" id="chart-policy-timeline"></div>
+    </div>
+    <div class="chart-panel">
+      <div class="chart-panel-title">政策关键词频次分析</div>
+      <div class="chart-box tall" id="chart-keyword"></div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2: Radar + Progress table -->
+  <div class="charts-grid col2" style="margin-bottom:16px;">
+    <div class="chart-panel">
+      <div class="chart-panel-title">国家 vs 云南省政策重心对比</div>
+      <div class="chart-box tall" id="chart-policy-radar"></div>
+    </div>
+    <div class="chart-panel">
+      <div class="chart-panel-title">云南省"十五五"养老关键指标与进度</div>
+      <div style="max-height:320px; overflow-y:auto;">
+        <table class="data-table">
+          <thead>
+            <tr><th>指标名称</th><th>2025基准</th><th>2030目标</th><th>当前进度</th><th>状态</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>护理型床位占比</td><td>75%</td><td>80%</td><td>76.2%</td><td><span class="tag tag-green">正常</span></td></tr>
+            <tr><td>社区养老服务设施覆盖率</td><td>82%</td><td>95%</td><td>85.5%</td><td><span class="tag tag-green">正常</span></td></tr>
+            <tr><td>15分钟养老服务圈覆盖率</td><td>60%</td><td>90%</td><td>63.8%</td><td><span class="tag tag-orange">需加速</span></td></tr>
+            <tr><td>养老机构"一件事"联办率</td><td>—</td><td>100%</td><td>78.0%</td><td><span class="tag tag-green">正常</span></td></tr>
+            <tr><td>智慧养老平台县级覆盖率</td><td>35%</td><td>100%</td><td>42.1%</td><td><span class="tag tag-red">滞后</span></td></tr>
+            <tr><td>老年人能力评估覆盖率</td><td>48%</td><td>90%</td><td>55.3%</td><td><span class="tag tag-orange">需加速</span></td></tr>
+            <tr><td>养老服务人才持证率</td><td>52%</td><td>80%</td><td>56.8%</td><td><span class="tag tag-orange">需加速</span></td></tr>
+            <tr><td>适老化改造完成率</td><td>38%</td><td>75%</td><td>42.5%</td><td><span class="tag tag-red">滞后</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Policy direction cards -->
+  <div class="charts-grid col3">
+    <div class="chart-panel">
+      <div class="chart-panel-title">🔵 国家政策五大趋势</div>
+      <div style="font-size:13px; line-height:2; padding:8px 0;">
+        <div>1. <strong style="color:#1e90ff;">监管智能化</strong> — "互联网+监管"一网统管</div>
+        <div>2. <strong style="color:#00bcd4;">数据要素化</strong> — 构建养老大数据平台</div>
+        <div>3. <strong style="color:#00e676;">服务精准化</strong> — 从"人找服务"到"服务找人"</div>
+        <div>4. <strong style="color:#ff9800;">产业规模化</strong> — 银发经济上升为国家战略</div>
+        <div>5. <strong style="color:#ab47bc;">技术融合化</strong> — AI+机器人+脑机接口落地养老</div>
+      </div>
+    </div>
+    <div class="chart-panel">
+      <div class="chart-panel-title">🟢 云南政策落地重点</div>
+      <div style="font-size:13px; line-height:2; padding:8px 0;">
+        <div>1. <strong style="color:#00e676;">"数字老龄"品牌</strong> — 建立养老数据共享平台</div>
+        <div>2. <strong style="color:#00e676;">"七彩云南·养老福地"</strong> — 旅居养老产业</div>
+        <div>3. <strong style="color:#1e90ff;">"一件事"集成改革</strong> — 8部门联办一网通</div>
+        <div>4. <strong style="color:#ff9800;">15分钟服务圈</strong> — 社区嵌入式养老</div>
+        <div>5. <strong style="color:#ab47bc;">延迟退休稳妥实施</strong> — 银龄行动+老年就业</div>
+      </div>
+    </div>
+    <div class="chart-panel">
+      <div class="chart-panel-title">🟠 信息化建设政策窗口</div>
+      <div style="font-size:13px; line-height:2; padding:8px 0;">
+        <div>1. <strong>民政部科技创新指导意见</strong>（2026.1）</div>
+        <div style="color:#5a7a9a;font-size:11px;margin-bottom:4px;">→ 首次明确AI大模型、人形机器人用于养老</div>
+        <div>2. <strong>八部门培育养老经营主体</strong>（2026.1）</div>
+        <div style="color:#5a7a9a;font-size:11px;margin-bottom:4px;">→ 养老服务证照"一网通办"、电子证照互认</div>
+        <div>3. <strong>基本养老服务综合平台试点</strong></div>
+        <div style="color:#5a7a9a;font-size:11px;margin-bottom:4px;">→ "养老服务+监管+资源调度"一体化</div>
+        <div>4. <strong>云南"一件事"业务系统</strong>（2026.6上线）</div>
+        <div style="color:#5a7a9a;font-size:11px;">→ 整合8部门，线上线下融合办理</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<div class="footer">
+  智慧养老政府监管平台 v3.2 · 数据安全等级：等保三级 · 运行时长 99.98% · © 2026
+</div>
+
+<script>
+// ============================================================
+// GLOBAL STATE
+// ============================================================
+let charts = {};
+let tabsRendered = { 0: false, 1: false, 2: false, 3: false, 4: false };
+
+function updateTime() {
+  const now = new Date();
+  document.getElementById('headerTime').textContent =
+    now.toLocaleString('zh-CN', {hour12: false});
+}
+updateTime();
+setInterval(updateTime, 1000);
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-content').forEach((c, i) => c.classList.toggle('active', i === idx));
+
+  // Lazy-render: only render when tab is first shown
+  if (!tabsRendered[idx]) {
+    tabsRendered[idx] = true;
+    if (idx === 0) { renderDashboard(); renderAlertList(); }
+    else if (idx === 1) { /* Tab 2 uses static content, no charts */ }
+    else if (idx === 2) { renderAlertCenter(); }
+    else if (idx === 3) { renderAnalysis(); }
+    else if (idx === 4) { renderPolicyTrends(); }
+  }
+
+  // Resize all charts after tab becomes visible
+  setTimeout(() => {
+    Object.values(charts).forEach(c => { try { c.resize(); } catch(e) {} });
+  }, 150);
+}
+
+// ============================================================
+// CHART HELPERS
+// ============================================================
+function initChart(id) {
+  const el = document.getElementById(id);
+  if (!el) return null;
+  if (charts[id]) charts[id].dispose();
+  const c = echarts.init(el, null, { devicePixelRatio: 2 });
+  charts[id] = c;
+  return c;
+}
+
+const chartTextColor = '#c8d6e5';
+const chartAxisColor = '#2a4a7a';
+
+function baseOption() {
+  return {
+    textStyle: { color: chartTextColor },
+    grid: { top: 40, right: 20, bottom: 30, left: 50 },
+  };
+}
+
+// ============================================================
+// TAB 1: 驾驶舱 CHARTS
+// ============================================================
+function renderDashboard() {
+  // === YUNNAN MAP ===
+  const mapContainer = document.getElementById('chart-yn-map');
+  if (mapContainer) {
+    // Show loading state
+    mapContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#5a7a9a;font-size:14px;">正在加载地图数据...</div>';
+
+    // City-level data for Yunnan 16 prefectures
+    const ynCityData = {
+      '昆明市':   { elderlyPop:132, facilities:1520, beds:32500, serviceVol:12.5, subsidy:0.52, agingRate:'19.2%', careBeds:'78%' },
+      '曲靖市':   { elderlyPop:82,  facilities:980,  beds:18200, serviceVol:8.2,  subsidy:0.31, agingRate:'18.5%', careBeds:'74%' },
+      '红河哈尼族彝族自治州': { elderlyPop:68, facilities:850, beds:12500, serviceVol:6.8, subsidy:0.26, agingRate:'17.8%', careBeds:'72%' },
+      '大理白族自治州': { elderlyPop:58, facilities:720, beds:9800,  serviceVol:5.5, subsidy:0.22, agingRate:'20.1%', careBeds:'76%' },
+      '昭通市':   { elderlyPop:55, facilities:680, beds:8500,  serviceVol:4.8, subsidy:0.18, agingRate:'16.2%', careBeds:'70%' },
+      '文山壮族苗族自治州': { elderlyPop:49, facilities:620, beds:7200, serviceVol:4.2, subsidy:0.16, agingRate:'17.0%', careBeds:'68%' },
+      '楚雄彝族自治州': { elderlyPop:45, facilities:580, beds:6800, serviceVol:4.0, subsidy:0.15, agingRate:'19.5%', careBeds:'73%' },
+      '保山市':   { elderlyPop:42, facilities:520, beds:6200,  serviceVol:3.8, subsidy:0.14, agingRate:'18.8%', careBeds:'71%' },
+      '玉溪市':   { elderlyPop:38, facilities:480, beds:5800,  serviceVol:3.5, subsidy:0.13, agingRate:'20.5%', careBeds:'77%' },
+      '普洱市':   { elderlyPop:35, facilities:430, beds:5200,  serviceVol:3.2, subsidy:0.12, agingRate:'17.5%', careBeds:'69%' },
+      '临沧市':   { elderlyPop:28, facilities:380, beds:3800,  serviceVol:2.6, subsidy:0.09, agingRate:'15.8%', careBeds:'65%' },
+      '德宏傣族景颇族自治州': { elderlyPop:22, facilities:310, beds:2800, serviceVol:2.0, subsidy:0.07, agingRate:'16.5%', careBeds:'67%' },
+      '西双版纳傣族自治州': { elderlyPop:18, facilities:280, beds:2500, serviceVol:1.8, subsidy:0.06, agingRate:'18.0%', careBeds:'72%' },
+      '丽江市':   { elderlyPop:15, facilities:220, beds:2000,  serviceVol:1.5, subsidy:0.05, agingRate:'17.2%', careBeds:'70%' },
+      '怒江傈僳族自治州': { elderlyPop:8,  facilities:120, beds:1200, serviceVol:0.7, subsidy:0.03, agingRate:'14.5%', careBeds:'62%' },
+      '迪庆藏族自治州': { elderlyPop:4,  facilities:80,  beds:800,  serviceVol:0.4, subsidy:0.02, agingRate:'13.8%', careBeds:'60%' },
+    };
+
+    // Fetch Yunnan GeoJSON
+    fetch('https://geo.datav.aliyun.com/areas_v3/bound/530000_full.json')
+      .then(response => {
+        if (!response.ok) throw new Error('Network error');
+        return response.json();
+      })
+      .then(geoJson => {
+        echarts.registerMap('Yunnan', geoJson);
+        renderYunnanMap(ynCityData);
+      })
+      .catch(() => {
+        // Fallback: try to render with built-in if available, or show offline message
+        mapContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#ff9800;font-size:14px;flex-direction:column;"><div style="font-size:48px;margin-bottom:12px;">🗺️</div><div>地图数据加载失败</div><div style="font-size:11px;color:#5a7a9a;margin-top:4px;">请检查网络连接后刷新页面</div></div>';
+      });
+  }
+
+  function renderYunnanMap(cityData) {
+    const mapChart = initChart('chart-yn-map');
+    if (!mapChart) return;
+
+    // Build series data from cityData
+    const mapData = Object.entries(cityData).map(([name, d]) => ({
+      name,
+      value: d.elderlyPop,
+      ...d
+    }));
+
+    mapChart.setOption({
+      tooltip: {
+        trigger: 'item',
+        backgroundColor: 'rgba(8,14,26,0.95)',
+        borderColor: 'rgba(30,144,255,0.5)',
+        borderWidth: 1,
+        padding: [14, 18],
+        textStyle: { color: '#c8d6e5', fontSize: 13 },
+        formatter: function(params) {
+          if (!params.data || !params.data.facilities) return params.name;
+          const d = params.data;
+          return `
+            <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;border-bottom:1px solid rgba(30,144,255,0.3);padding-bottom:8px;">
+              📍 ${params.name}
+            </div>
+            <table style="border-collapse:collapse;font-size:13px;line-height:2.2;">
+              <tr><td style="color:#8ab4f8;padding-right:16px;">老年人口</td><td style="color:#fff;font-weight:600;">${d.elderlyPop} 万人</td><td style="color:#5a7a9a;padding-left:8px;">（老龄化率 ${d.agingRate}）</td></tr>
+              <tr><td style="color:#8ab4f8;padding-right:16px;">养老机构</td><td style="color:#fff;font-weight:600;">${d.facilities} 家</td><td style="color:#5a7a9a;padding-left:8px;"></td></tr>
+              <tr><td style="color:#8ab4f8;padding-right:16px;">养老床位</td><td style="color:#fff;font-weight:600;">${d.beds.toLocaleString()} 张</td><td style="color:#5a7a9a;padding-left:8px;">（护理型 ${d.careBeds}）</td></tr>
+              <tr><td style="color:#8ab4f8;padding-right:16px;">月服务人次</td><td style="color:#fff;font-weight:600;">${d.serviceVol} 万</td><td style="color:#5a7a9a;padding-left:8px;"></td></tr>
+              <tr><td style="color:#8ab4f8;padding-right:16px;">月补贴金额</td><td style="color:#fff;font-weight:600;">${d.subsidy.toFixed(2)} 亿元</td><td style="color:#5a7a9a;padding-left:8px;"></td></tr>
+            </table>
+          `;
+        }
+      },
+      visualMap: {
+        min: 0,
+        max: 140,
+        text: ['高', '低'],
+        realtime: false,
+        calculable: true,
+        inRange: { color: ['#0a3d6b', '#145d9e', '#1e80cc', '#3da5f0', '#7cc8fa'] },
+        textStyle: { color: '#c8d6e5' },
+        left: 20,
+        bottom: 20,
+      },
+      series: [{
+        type: 'map',
+        map: 'Yunnan',
+        roam: true,
+        zoom: 1.15,
+        center: [101.5, 25.0],
+        label: {
+          show: true,
+          color: '#c8d6e5',
+          fontSize: 11,
+          formatter: function(params) {
+            // Show abbreviated name for long names
+            const name = params.name;
+            if (name.length > 6) return name.replace('傣族景颇族自治州','').replace('哈尼族彝族自治州','').replace('壮族苗族自治州','').replace('傈僳族自治州','');
+            return name;
+          }
+        },
+        emphasis: {
+          label: { show: true, color: '#fff', fontSize: 14, fontWeight: 'bold' },
+          itemStyle: {
+            areaColor: '#ff9800',
+            borderColor: '#fff',
+            borderWidth: 2,
+            shadowBlur: 20,
+            shadowColor: 'rgba(255,152,0,0.5)'
+          }
+        },
+        itemStyle: {
+          borderColor: 'rgba(30,144,255,0.4)',
+          borderWidth: 1.5,
+          areaColor: '#0d2f52',
+        },
+        select: {
+          label: { show: true, color: '#fff' },
+          itemStyle: { areaColor: '#ff9800' }
+        },
+        data: mapData
+      }]
+    });
+
+    // Click event: zoom to city
+    mapChart.on('click', function(params) {
+      if (params.data && params.data.facilities) {
+        // Could drill down or show detail panel
+        console.log('Clicked:', params.name, params.data);
+      }
+    });
+  }
+
+  // Line chart - service volume (month/week toggle)
+  renderTrendChart('month');
+
+  // Pie chart - institution types
+  const pie = initChart('chart-pie');
+  if (pie) {
+    pie.setOption({
+      tooltip: { trigger: 'item', formatter: '{b}: {c}家 ({d}%)' },
+      legend: { bottom: 0, textStyle: { color: chartTextColor, fontSize: 11 } },
+      series: [{
+        type: 'pie', radius: ['45%', '70%'], center: ['50%', '45%'],
+        label: { color: chartTextColor, fontSize: 10 },
+        data: [
+          { value: 1021, name: '公办养老机构' },
+          { value: 1687, name: '民办养老机构' },
+          { value: 5266, name: '社区养老服务设施' },
+          { value: 820, name: '农村敬老院' },
+          { value: 354, name: '医养结合机构' },
+        ],
+        itemStyle: { borderColor: '#0a1628', borderWidth: 2 }
+      }]
+    });
+  }
+}
+
+// Trend chart toggle (month / week)
+let currentTrendMode = 'month';
+
+function switchTrendTab(mode, btn) {
+  currentTrendMode = mode;
+  document.querySelectorAll('.trend-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderTrendChart(mode);
+}
+
+function renderTrendChart(mode) {
+  const line = initChart('chart-line');
+  if (!line) return;
+
+  let xData, yData, yName;
+  if (mode === 'week') {
+    // Last 7 weeks
+    xData = ['第15周','第16周','第17周','第18周','第19周','第20周','第21周'];
+    yData = [14.8, 15.2, 16.1, 15.5, 16.8, 15.9, 17.2];
+    yName = '万人次/周';
+  } else {
+    // Last 12 months
+    xData = ['6月','7月','8月','9月','10月','11月','12月','1月','2月','3月','4月','5月'];
+    yData = [52, 55, 58, 56, 60, 63, 61, 58, 54, 62, 65, 68.5];
+    yName = '万人次/月';
+  }
+
+  line.setOption({
+    ...baseOption(),
+    tooltip: {
+      trigger: 'axis',
+      formatter: function(params) {
+        const v = params[0].value;
+        return params[0].axisValue + '<br/>服务人次：<strong>' + v + '</strong> 万';
+      }
+    },
+    xAxis: {
+      type: 'category', data: xData,
+      axisLabel: { color: chartTextColor, fontSize: 10 },
+      axisLine: { lineStyle: { color: chartAxisColor } }
+    },
+    yAxis: {
+      type: 'value', name: yName,
+      axisLabel: { color: chartTextColor, fontSize: 10 },
+      splitLine: { lineStyle: { color: 'rgba(42,74,122,0.2)' } }
+    },
+    series: [{
+      type: 'line', data: yData,
+      smooth: true, symbol: 'circle', symbolSize: 6,
+      lineStyle: { color: '#1e90ff', width: 2 },
+      itemStyle: { color: '#00e676' },
+      areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[
+        {offset:0, color:'rgba(30,144,255,0.35)'}, {offset:1, color:'rgba(30,144,255,0.02)'}
+      ])}
+    }]
+  });
+}
+
+// Alert list for dashboard
+// City ranking panel
+function renderCityRanking() {
+  const container = document.getElementById('cityRanking');
+  if (!container) return;
+  const cities = [
+    { name:'昆明市', pop:132, rate:'19.2%', facilities:1520, beds:32500 },
+    { name:'曲靖市', pop:82, rate:'18.5%', facilities:980, beds:18200 },
+    { name:'红河州', pop:68, rate:'17.8%', facilities:850, beds:12500 },
+    { name:'大理州', pop:58, rate:'20.1%', facilities:720, beds:9800 },
+    { name:'昭通市', pop:55, rate:'16.2%', facilities:680, beds:8500 },
+    { name:'文山州', pop:49, rate:'17.0%', facilities:620, beds:7200 },
+    { name:'楚雄州', pop:45, rate:'19.5%', facilities:580, beds:6800 },
+    { name:'保山市', pop:42, rate:'18.8%', facilities:520, beds:6200 },
+    { name:'玉溪市', pop:38, rate:'20.5%', facilities:480, beds:5800 },
+    { name:'普洱市', pop:35, rate:'17.5%', facilities:430, beds:5200 },
+    { name:'临沧市', pop:28, rate:'15.8%', facilities:380, beds:3800 },
+    { name:'德宏州', pop:22, rate:'16.5%', facilities:310, beds:2800 },
+    { name:'西双版纳', pop:18, rate:'18.0%', facilities:280, beds:2500 },
+    { name:'丽江市', pop:15, rate:'17.2%', facilities:220, beds:2000 },
+    { name:'怒江州', pop:8, rate:'14.5%', facilities:120, beds:1200 },
+    { name:'迪庆州', pop:4, rate:'13.8%', facilities:80, beds:800 },
+  ];
+
+  container.innerHTML = cities.map((c, i) => {
+    const barWidth = Math.round(c.pop / 132 * 100);
+    let medal = '';
+    if (i === 0) medal = '🥇';
+    else if (i === 1) medal = '🥈';
+    else if (i === 2) medal = '🥉';
+    return `
+      <div style="padding:6px 0;border-bottom:1px solid rgba(30,144,255,0.06);cursor:pointer;"
+           onmouseover="this.style.background='rgba(30,144,255,0.08)'"
+           onmouseout="this.style.background='none'">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
+          <span style="font-size:12px;color:#c8d6e5;">${medal} ${c.name}</span>
+          <span style="font-size:12px;color:#fff;font-weight:600;">${c.pop}<span style="font-size:10px;color:#5a7a9a;">万人</span></span>
+        </div>
+        <div style="background:rgba(30,144,255,0.08);border-radius:2px;height:4px;">
+          <div style="background:linear-gradient(90deg,#1e90ff,#00bcd4);height:100%;border-radius:2px;width:${barWidth}%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:2px;font-size:10px;color:#5a7a9a;">
+          <span>老龄化 ${c.rate}</span>
+          <span>${c.facilities}家 · ${(c.beds/10000).toFixed(1)}万床</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAlertList() {
+  const alerts = [
+    { level:'red', title:'补贴发放异常', meta:'昆明市官渡区·3笔高龄津贴核验失败·疑似重复申领', time:'10分钟前' },
+    { level:'orange', title:'服务中断告警', meta:'大理市·某社区站点连续3小时无服务记录上传', time:'28分钟前' },
+    { level:'yellow', title:'满意度骤降', meta:'曲靖市麒麟区·某机构本周满意度从98%降至72%', time:'1小时前' },
+    { level:'red', title:'独居老人安全告警', meta:'红河州蒙自市·张某某（82岁）连续14小时无活动监测数据', time:'2小时前' },
+    { level:'orange', title:'设备离线告警', meta:'西双版纳州·5台智能床垫设备信号中断超6小时', time:'3小时前' },
+    { level:'yellow', title:'食品留样异常', meta:'丽江市·某养老机构食品留样记录缺失2天', time:'5小时前' },
+    { level:'red', title:'消防隐患告警', meta:'昭通市·某机构烟感探测器连续报警未处置', time:'6小时前' },
+    { level:'orange', title:'超量服务申报', meta:'文山州·某机构单日申报服务量超均值300%', time:'8小时前' },
+  ];
+
+  const container = document.getElementById('alertList1');
+  if (!container) return;
+  container.innerHTML = alerts.map(a => `
+    <div class="alert-item">
+      <span class="alert-badge ${a.level}">${a.level==='red'?'紧急':a.level==='orange'?'重要':'一般'}</span>
+      <div class="alert-info">
+        <div class="alert-title">${a.title}</div>
+        <div class="alert-meta">${a.meta}</div>
+      </div>
+      <span style="font-size:11px;color:#5a7a9a;white-space:nowrap;">${a.time}</span>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// TAB 3: AI ALERT CENTER
+// ============================================================
+function renderAlertCenter() {
+  const alertCards = [
+    { severity:'red', title:'补贴冒领风险：重复申领检测', desc:'系统通过跨部门数据比对发现，昆明市官渡区3名老人存在跨区重复申领高龄津贴的情况，涉及金额合计4.2万元。已自动生成核查工单推送至基层民政。', org:'昆明市官渡区民政局', time:'2026-05-25 09:32', status:'待核查' },
+    { severity:'red', title:'独居老人安全预警：异常行为模式', desc:'红河州蒙自市独居老人张某某（82岁，轻度失能），智能床垫+红外传感器数据显示其已连续14小时无起居活动，与日常行为模式严重偏离。系统已自动触发紧急响应，通知社区网格员上门查看。', org:'红河州蒙自市·文澜社区', time:'2026-05-25 07:15', status:'处置中' },
+    { severity:'orange', title:'服务质量异动：满意度断崖下降', desc:'曲靖市麒麟区XX养老服务中心近一周满意度评分从98%骤降至72%，AI分析发现与护理员队伍变更（3名老员工离职）强相关。建议启动服务质量专项检查。', org:'曲靖市麒麟区民政局', time:'2026-05-25 08:45', status:'已派单' },
+    { severity:'orange', title:'资金使用偏离：补贴流向异常', desc:'大理州某民办养老机构申报的"建设补贴"资金使用流向与申报用途不符，系统追踪发现30%资金转至非养老关联账户。已标记为高风险，建议实地核查。', org:'大理州民政局', time:'2026-05-24 16:20', status:'核查中' },
+    { severity:'yellow', title:'证照临期提醒：批量到期预警', desc:'未来30天内，全省有47家养老服务机构的食品经营许可证、15家机构的消防验收合格证即将到期。系统已自动推送续期提醒并同步至"一件事"联办窗口。', org:'云南省民政厅', time:'2026-05-25 06:00', status:'已通知' },
+    { severity:'yellow', title:'适老化改造进度滞后', desc:'对比"十五五"规划年度目标，昭通市、文山州、怒江州适老化改造完成率低于全省均值20个百分点。AI建议优先调配资源至滞后地区。', org:'云南省民政厅', time:'2026-05-24 14:30', status:'关注中' },
+    { severity:'red', title:'消防安全隐患：烟感持续告警', desc:'昭通市某养老机构3层烟感探测器在48小时内触发7次告警，但巡查记录显示"一切正常"。AI判断存在设备故障或人为瞒报两种可能，建议立即现场核查。', org:'昭通市民政局', time:'2026-05-25 10:05', status:'紧急处置' },
+    { severity:'orange', title:'护理人员缺口预警', desc:'基于服务需求预测模型，昆明市、曲靖市预计Q3将出现护理人员短缺（缺口约1,200人）。建议提前启动招聘和培训计划。', org:'云南省民政厅', time:'2026-05-24 09:00', status:'关注中' },
+  ];
+
+  const container = document.getElementById('alertCards');
+  if (!container) return;
+  container.innerHTML = alertCards.map(a => `
+    <div class="alert-card">
+      <div class="alert-card-severity ${a.severity}"></div>
+      <div class="alert-card-body">
+        <div class="alert-card-title">${a.title}</div>
+        <div class="alert-card-desc">${a.desc}</div>
+        <div class="alert-card-footer">
+          <span>来源：${a.org}</span>
+          <span>${a.time}</span>
+          <span style="color:${a.severity==='red'?'#f44336':'#ff9800'};">状态：${a.status}</span>
+        </div>
+      </div>
+      <div class="alert-card-action">
+        <button class="alert-card-btn">查看详情</button>
+      </div>
+    </div>
+  `).join('');
+
+  // Alert trend chart
+  const alertTrend = initChart('chart-alert-trend');
+  if (alertTrend) {
+    const days = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      days.push((d.getMonth()+1)+'/'+d.getDate());
+    }
+    const red = [3,2,5,4,3,6,4,5,3,4,6,5,4,3,5,4,6,3,5,4,3,5,4,3,5,4,6,5,4,8];
+    const orange = [8,7,9,10,8,7,9,8,10,7,8,9,7,8,10,9,7,8,9,10,8,7,9,8,10,7,8,9,8,15];
+    const yellow = [18,20,22,19,21,23,20,22,18,21,19,22,20,18,21,23,19,22,20,18,21,19,22,20,23,19,21,22,18,42];
+
+    alertTrend.setOption({
+      ...baseOption(),
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['红色','橙色','黄色'], bottom: 0, textStyle: { color: chartTextColor, fontSize: 11 } },
+      xAxis: {
+        type: 'category', data: days,
+        axisLabel: { color: chartTextColor, fontSize: 10, rotate: 30 },
+        axisLine: { lineStyle: { color: chartAxisColor } }
+      },
+      yAxis: {
+        type: 'value', name: '条',
+        axisLabel: { color: chartTextColor },
+        splitLine: { lineStyle: { color: 'rgba(42,74,122,0.2)' } }
+      },
+      series: [
+        { name: '红色', type: 'line', data: red, smooth: true, lineStyle: { color: '#f44336', width:2 }, itemStyle: { color: '#f44336' } },
+        { name: '橙色', type: 'line', data: orange, smooth: true, lineStyle: { color: '#ff9800', width:2 }, itemStyle: { color: '#ff9800' } },
+        { name: '黄色', type: 'line', data: yellow, smooth: true, lineStyle: { color: '#ffeb3b', width:2 }, itemStyle: { color: '#ffeb3b' } },
+      ]
+    });
+  }
+
+  // Alert type pie
+  const alertPie = initChart('chart-alert-pie');
+  if (alertPie) {
+    alertPie.setOption({
+      tooltip: { trigger: 'item', formatter: '{b}: {c}条 ({d}%)' },
+      legend: { bottom: 0, textStyle: { color: chartTextColor, fontSize: 11 } },
+      series: [{
+        type: 'pie', radius: ['40%', '65%'], center: ['50%', '45%'],
+        label: { color: chartTextColor, fontSize: 10 },
+        data: [
+          { value: 28, name: '补贴异常' },
+          { value: 22, name: '服务中断' },
+          { value: 18, name: '安全事件' },
+          { value: 15, name: '满意度异常' },
+          { value: 12, name: '设备故障' },
+          { value: 10, name: '其他' },
+        ],
+        itemStyle: { borderColor: '#0a1628', borderWidth: 2 }
+      }]
+    });
+  }
+}
+
+// ============================================================
+// TAB 4: DATA ANALYSIS
+// ============================================================
+function renderAnalysis() {
+  // Aging trend
+  const agingTrend = initChart('chart-aging-trend');
+  if (agingTrend) {
+    agingTrend.setOption({
+      ...baseOption(),
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['60+占比(%)','65+占比(%)','银发经济规模(千亿元)'], bottom: 0, textStyle: { color: chartTextColor, fontSize: 11 } },
+      xAxis: {
+        type: 'category', data: ['2020','2022','2024','2025','2026','2028','2030','2035'],
+        axisLabel: { color: chartTextColor },
+        axisLine: { lineStyle: { color: chartAxisColor } }
+      },
+      yAxis: [
+        { type: 'value', name: '占比(%)', axisLabel: { color: chartTextColor }, splitLine: { lineStyle: { color: 'rgba(42,74,122,0.2)' } } },
+        { type: 'value', name: '千亿元', axisLabel: { color: chartTextColor }, splitLine: { show: false } },
+      ],
+      series: [
+        { name: '60+占比(%)', type: 'bar', data: [14.9, 16.5, 17.8, 18.9, 19.5, 21.0, 22.5, 27.0], barWidth: '30%', itemStyle: { color: '#1e90ff' } },
+        { name: '65+占比(%)', type: 'bar', data: [10.8, 11.5, 12.0, 12.3, 13.0, 14.2, 15.5, 19.0], barWidth: '30%', itemStyle: { color: '#00bcd4' } },
+        { name: '银发经济规模(千亿元)', type: 'line', yAxisIndex: 1, data: [4.2, 5.8, 7.0, 9.0, 10.5, 14.0, 19.0, 30.0], smooth: true, lineStyle: { color: '#ff9800', width:3 }, symbol: 'circle', symbolSize: 8, itemStyle: { color: '#ff9800' } },
+      ]
+    });
+  }
+
+  // Heat map (resource distribution)
+  const heat = initChart('chart-heat');
+  if (heat) {
+    heat.setOption({
+      ...baseOption(),
+      tooltip: { trigger: 'item' },
+      xAxis: {
+        type: 'category', data: ['公办机构','民办机构','社区设施','农村敬老院','医养结合'],
+        axisLabel: { color: chartTextColor, fontSize: 10 },
+        axisLine: { lineStyle: { color: chartAxisColor } }
+      },
+      yAxis: {
+        type: 'category', data: ['滇中','滇西','滇南','滇东','滇东北','滇西南'].reverse(),
+        axisLabel: { color: chartTextColor, fontSize: 11 },
+        axisLine: { lineStyle: { color: chartAxisColor } }
+      },
+      visualMap: { min: 0, max: 1800, calculable: true, orient: 'horizontal', left: 'center', bottom: 0, textStyle: { color: chartTextColor } },
+      series: [{
+        type: 'heatmap', data: [
+          [0,0,1580],[1,0,1200],[2,0,980],[3,0,420],[4,0,180],
+          [0,1,890],[1,1,650],[2,1,720],[3,1,310],[4,1,120],
+          [0,2,750],[1,2,580],[2,2,680],[3,2,290],[4,2,95],
+          [0,3,680],[1,3,520],[2,3,590],[3,3,350],[4,3,85],
+          [0,4,520],[1,4,380],[2,4,450],[3,4,280],[4,4,70],
+          [0,5,380],[1,5,250],[2,5,320],[3,5,180],[4,5,45],
+        ],
+        label: { show: true, color: chartTextColor, fontSize: 10 },
+        itemStyle: { borderColor: '#0a1628', borderWidth: 1 }
+      }]
+    });
+  }
+
+  // Supply-Demand comparison
+  const sd = initChart('chart-supply-demand');
+  if (sd) {
+    const cities = ['昆明','曲靖','红河','大理','昭通','文山','楚雄','保山','玉溪','普洱'];
+    sd.setOption({
+      ...baseOption(),
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['现有床位','需求床位'], bottom: 0, textStyle: { color: chartTextColor, fontSize: 11 } },
+      xAxis: {
+        type: 'category', data: cities,
+        axisLabel: { color: chartTextColor, fontSize: 10 },
+        axisLine: { lineStyle: { color: chartAxisColor } }
+      },
+      yAxis: {
+        type: 'value', name: '张',
+        axisLabel: { color: chartTextColor },
+        splitLine: { lineStyle: { color: 'rgba(42,74,122,0.2)' } }
+      },
+      series: [
+        { name: '现有床位', type: 'bar', data: [32500,18200,12500,9800,8500,7200,6800,6200,5800,5200], barGap: '20%', itemStyle: { color: '#1e90ff' }, label: { show: true, position: 'top', color: chartTextColor, fontSize: 10 } },
+        { name: '需求床位', type: 'bar', data: [40100,22500,15800,11600,10200,8800,8100,7500,6900,6300], itemStyle: { color: 'rgba(244,67,54,0.5)', borderColor: '#f44336', borderWidth: 1 }, label: { show: true, position: 'top', color: '#f44336', fontSize: 10 } },
+      ]
+    });
+  }
+}
+
+// ============================================================
+// TAB 5: 政策趋势分析与研究
+// ============================================================
+function renderPolicyTrends() {
+  // Policy timeline chart
+  const timeline = initChart('chart-policy-timeline');
+  if (timeline) {
+    timeline.setOption({
+      ...baseOption(),
+      grid: { top: 50, right: 30, bottom: 50, left: 60 },
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['国家级政策','云南省级政策'], bottom: 0, textStyle: { color: chartTextColor, fontSize: 11 } },
+      xAxis: {
+        type: 'category',
+        data: ['2020','2021','2022','2023','2024','2025','2026'],
+        axisLabel: { color: chartTextColor, fontSize: 12 },
+        axisLine: { lineStyle: { color: chartAxisColor } }
+      },
+      yAxis: {
+        type: 'value', name: '政策发布数（项）',
+        axisLabel: { color: chartTextColor },
+        splitLine: { lineStyle: { color: 'rgba(42,74,122,0.2)' } }
+      },
+      series: [
+        {
+          name: '国家级政策', type: 'bar',
+          data: [
+            { value: 3, itemStyle: { color: '#1e90ff' } },
+            { value: 5, itemStyle: { color: '#1e90ff' } },
+            { value: 4, itemStyle: { color: '#1e90ff' } },
+            { value: 6, itemStyle: { color: '#1e90ff' } },
+            { value: 5, itemStyle: { color: '#1e90ff' } },
+            { value: 8, itemStyle: { color: '#ff9800' } },
+            { value: 5, itemStyle: { color: '#ff9800' } },
+          ],
+          barWidth: '35%',
+          label: { show: true, position: 'top', color: chartTextColor, fontSize: 11 }
+        },
+        {
+          name: '云南省级政策', type: 'bar',
+          data: [
+            { value: 1, itemStyle: { color: '#00bcd4' } },
+            { value: 2, itemStyle: { color: '#00bcd4' } },
+            { value: 2, itemStyle: { color: '#00bcd4' } },
+            { value: 3, itemStyle: { color: '#00bcd4' } },
+            { value: 4, itemStyle: { color: '#00e676' } },
+            { value: 5, itemStyle: { color: '#00e676' } },
+            { value: 3, itemStyle: { color: '#00e676' } },
+          ],
+          barWidth: '35%',
+          label: { show: true, position: 'top', color: chartTextColor, fontSize: 11 }
+        },
+      ]
+    });
+  }
+
+  // Keyword frequency chart
+  const keyword = initChart('chart-keyword');
+  if (keyword) {
+    const kw = [
+      { name:'智慧养老', value: 45 }, { name:'银发经济', value: 38 },
+      { name:'医养结合', value: 32 }, { name:'居家养老', value: 30 },
+      { name:'适老化', value: 28 }, { name:'数字鸿沟', value: 25 },
+      { name:'互联网+监管', value: 22 }, { name:'长期护理保险', value: 20 },
+      { name:'养老服务人才', value: 18 }, { name:'延迟退休', value: 16 },
+      { name:'养老服务网络', value: 15 }, { name:'人工智能', value: 14 },
+      { name:'社区嵌入式', value: 13 }, { name:'旅居养老', value: 12 },
+      { name:'数据共享', value: 11 },
+    ].reverse();
+    keyword.setOption({
+      ...baseOption(),
+      grid: { top: 10, right: 20, bottom: 20, left: 110 },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      xAxis: {
+        type: 'value', name: '提及频次',
+        axisLabel: { color: chartTextColor },
+        splitLine: { lineStyle: { color: 'rgba(42,74,122,0.2)' } }
+      },
+      yAxis: {
+        type: 'category',
+        data: kw.map(k => k.name),
+        axisLabel: { color: chartTextColor, fontSize: 11 },
+        axisLine: { lineStyle: { color: chartAxisColor } }
+      },
+      series: [{
+        type: 'bar',
+        data: kw.map(k => ({
+          value: k.value,
+          itemStyle: {
+            color: new echarts.graphic.LinearGradient(0,0,1,0,[
+              { offset: 0, color: '#1e90ff' }, { offset: 1, color: '#00e676' }
+            ])
+          }
+        })),
+        barWidth: '60%',
+        label: { show: true, position: 'right', color: chartTextColor, fontSize: 11 }
+      }]
+    });
+  }
+
+  // Policy radar - National vs Yunnan
+  const radar = initChart('chart-policy-radar');
+  if (radar) {
+    radar.setOption({
+      ...baseOption(),
+      grid: { top: 20, right: 20, bottom: 20, left: 20 },
+      tooltip: {},
+      legend: {
+        data: ['国家政策侧重', '云南政策侧重'],
+        bottom: 0,
+        textStyle: { color: chartTextColor, fontSize: 12 }
+      },
+      radar: {
+        center: ['50%', '50%'],
+        radius: '60%',
+        indicator: [
+          { name: '智慧养老\n信息化', max: 100 },
+          { name: '社区居家\n服务', max: 100 },
+          { name: '机构养老\n监管', max: 100 },
+          { name: '银发经济\n产业', max: 100 },
+          { name: '人才队伍\n建设', max: 100 },
+          { name: '医养康养\n结合', max: 100 },
+        ],
+        axisName: { color: chartTextColor, fontSize: 10 }
+      },
+      series: [{
+        type: 'radar',
+        data: [
+          {
+            name: '国家政策侧重',
+            value: [85, 70, 80, 90, 65, 75],
+            lineStyle: { color: '#1e90ff', width: 2 },
+            areaStyle: { color: 'rgba(30,144,255,0.2)' },
+            itemStyle: { color: '#1e90ff' }
+          },
+          {
+            name: '云南政策侧重',
+            value: [70, 90, 75, 85, 55, 80],
+            lineStyle: { color: '#00e676', width: 2 },
+            areaStyle: { color: 'rgba(0,230,118,0.2)' },
+            itemStyle: { color: '#00e676' }
+          },
+        ]
+      }]
+    });
+  }
+}
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+function initAll() {
+  // Only render the initially visible tab (tab0)
+  renderDashboard();
+  renderAlertList();
+  renderCityRanking();
+  tabsRendered[0] = true;
+}
+
+// Handle resize
+window.addEventListener('resize', () => {
+  Object.values(charts).forEach(c => { try { c.resize(); } catch(e) {} });
+});
+
+// Start everything
+document.addEventListener('DOMContentLoaded', initAll);
+</script>
+
+</body>
+</html>
